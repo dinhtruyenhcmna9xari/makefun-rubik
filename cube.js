@@ -79,8 +79,8 @@ export function twistCoord(co){let t=0;for(let i=0;i<7;i++)t+=co[i]*Math.pow(3,i
 export function twistDecode(t){const co=new Array(8);let s=0;for(let i=0;i<7;i++){co[i]=t%3;t=(t/3)|0;s+=co[i];}co[7]=(3-s%3)%3;return co;}
 export function flipCoord(eo){let t=0;for(let i=0;i<11;i++)t+=eo[i]*(1<<i);return t;}
 export function flipDecode(t){const eo=new Array(12);let s=0;for(let i=0;i<11;i++){eo[i]=t&1;t>>=1;s+=eo[i];}eo[11]=s%2;return eo;}
-export function sliceCoord(ep){const pos=[];for(let i=0;i<12;i++)if(ep[i]>=8)pos.push(i);return combRank(pos);}
-export function sliceDecode(s){const pos=combUnrank(s),ep=new Array(12);let u=0,l=8;for(let i=0;i<12;i++){if(pos.includes(i))ep[i]=l++;else ep[i]=u++;}return ep;}
+export function sliceCoord(ep){const pos=[];for(let i=0;i<12;i++)if(ep[i]>=8)pos.push(i);return 494-combRank(pos);}
+export function sliceDecode(s){const pos=combUnrank(494-s),ep=new Array(12);let u=0,l=8;for(let i=0;i<12;i++){if(pos.includes(i))ep[i]=l++;else ep[i]=u++;}return ep;}
 export function cpCoord(cp){return permRank(cp);}
 export function ep8Coord(ep){return permRank(ep.slice(0,8));}
 export function spCoord(ep){return permRank(ep.slice(8).map(v=>v-8));}
