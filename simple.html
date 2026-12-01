@@ -1,0 +1,34 @@
+<!doctype html><meta charset=utf-8><title>Rubik simple</title>
+<pre id="log"></pre>
+<script type="module">
+import {buildTables,applyFace,FACEPERM,SOLVED_F,faceToCubie} from "./cube.js";
+import {solveCube} from "./solve.js";
+const log=document.getElementById("log");
+const out=s=>{log.textContent+=s+"\n";};
+window.addEventListener("error",e=>{out("ERROR: "+e.message);});
+const MOVES=["U","U2","U'","R","R2","R'","F","F2","F'","D","D2","D'","L","L2","L'","B","B2","B'"];
+function faceStr(s){return s.map(v=>"URFDLB"[v]).join("");}
+function sameFace(a,b){for(let i=0;i<54;i++){if(i%9===4)continue;if(a[i]!==b[i])return false;}return true;}
+function applySeq(st,seq){let s=st.slice();for(const mv of seq){const m=MOVES.indexOf(mv);s=applyFace(s,FACEPERM[m]);}return s;}
+function testCase(name,scr){
+ const sc=applySeq(SOLVED_F,scr);
+ const fs=faceStr(sc);
+ const t0=performance.now();
+ const sol=solveCube(fs,Date.now()+8000);
+ const dt=Math.round(performance.now()-t0);
+ if(sol===null){out(name+": scr="+scr.join(" ")+" sol=null in "+dt+"ms");return;}
+ const moves=sol.split(/\s+/).filter(Boolean);
+ const done=applySeq(sc,moves);
+ const ok=sameFace(done,SOLVED_F);
+ const c=faceToCubie(done);
+ out(name+": scr="+scr.join(" ")+" sol("+moves.length+")="+sol+" in "+dt+"ms verifies="+ok+" post cp="+c.cp.join("")+" co="+c.co.join("")+" ep="+c.ep.join(",")+" eo="+c.eo.join(""));
+}
+try{
+ buildTables();
+ testCase("t1",["U"]);
+ testCase("t2",["U","R"]);
+ testCase("t3",["F","R","U"]);
+ testCase("t4",["U","B'","U2","D2","L2","F","D2","U","D","L","R2","U2","B'","U'","B'","D'","L'"]);
+ out("done");
+}catch(e){out("CAUGHT: "+e.message);}
+</script>
