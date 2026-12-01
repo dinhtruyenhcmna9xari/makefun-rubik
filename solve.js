@@ -4,7 +4,7 @@ export const NAMES=["U","U2","U'","R","R2","R'","F","F2","F'","D","D2","D'","L",
 let BUILT=false;
 export function ensureTables(){if(!BUILT){buildTables();BUILT=true;}}
 let NODES=0;
-function invMove(m){return ((m/3)|0)*3+((3-m%3)%3);}
+function invMove(m){return ((m/3)|0)*3+(2-m%3);}
 function applyMove(st,m){
  st.twist=TWIST_MOVE[st.twist*18+m];
  st.flip=FLIP_MOVE[st.flip*18+m];
@@ -14,7 +14,7 @@ function applyMove(st,m){
  for(let i=0;i<12;i++){nep[MOVE_EP[m][i]]=ep[i];neo[MOVE_EP[m][i]]=eo[i]^MOVE_EO[m][i];}
  st.ep=nep;st.eo=neo;
 }
-function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^(a>>>15),1|a);t=t+Math.imul(t^(t>>>7),61|t)^t;return((t^(t>>>14))>>>0)/4294967296;};}
 function dfs1(st,depth,maxDepth,path,order,deadline){
  if((++NODES&4095)===0&&Date.now()>deadline)return -1;
  if(st.twist===0&&st.flip===0&&st.slice===0)return 1;
