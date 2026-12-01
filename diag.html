@@ -1,19 +1,16 @@
 <!doctype html><meta charset=utf-8><title>Rubik diag</title>
 <pre id="log"></pre>
 <script type="module">
-import {buildTables,applyFace,FACEPERM,SOLVED_F,faceToCubie,EDGE_F,CORNER_F} from "./cube.js";
+import {buildTables,applyFace,FACEPERM,SOLVED_F,EDGE_F,CORNER_F,EDGE_C,CORNER_C} from "./cube.js";
 const log=document.getElementById("log");
 const out=s=>{log.textContent+=s+"\n";};
 window.addEventListener("error",e=>{out("ERROR: "+e.message+" @"+e.lineno+":"+e.colno);});
 try{
 buildTables();
 out("tables built");
+const EK=new Map(EDGE_C.map((c,i)=>[[...c].sort((a,b)=>a-b).join(),i]));
+const CK=new Map(CORNER_C.map((c,i)=>[[...c].sort((a,b)=>a-b).join(),i]));
 const MOVES=["U","U2","U'","R","R2","R'","F","F2","F'","D","D2","D'","L","L2","L'","B","B2","B'"];
-for(let m=0;m<18;m++){
- const pm=FACEPERM[m],set=new Set(pm);
- const bad=pm.some(v=>v===undefined||v<0||v>53);
- out("perm "+MOVES[m]+": distinct="+set.size+" bad="+bad);
-}
 function scramble(n,seed){let s=SOLVED_F.slice();let prev=-1,r=seed;const rnd=()=>{r=(r*1103515245+12345)&0x7fffffff;return r/0x7fffffff;};const seq=[];for(let i=0;i<n;i++){let f;do{f=(rnd()*6)|0;}while(f===prev);prev=f;const p=(rnd()*3)|0;const m=f*3+p;seq.push(MOVES[m]);s=applyFace(s,FACEPERM[m]);}return{facelets:s,seq};}
 const sc=scramble(18,9000);
 out("scramble: "+sc.seq.join(" "));
@@ -21,18 +18,11 @@ let s=SOLVED_F.slice();
 for(let i=0;i<sc.seq.length;i++){
  const m=MOVES.indexOf(sc.seq[i]);
  s=applyFace(s,FACEPERM[m]);
- let undef=0;const cnt=[0,0,0,0,0,0];
- for(let k=0;k<54;k++){if(s[k]===undefined)undef++;else cnt[s[k]]++;}
- let msg="step "+i+" "+sc.seq[i]+" undef="+undef+" cnt="+cnt.join(",");
- try{
-  const c=faceToCubie(s);
-  const badEp=[];for(let j=0;j<12;j++)if(c.ep[j]===undefined)badEp.push(j);
-  const badCp=[];for(let j=0;j<8;j++)if(c.cp[j]===undefined)badCp.push(j);
-  msg+=" badEp="+JSON.stringify(badEp)+" badCp="+JSON.stringify(badCp);
-  for(const j of badEp)msg+=" edge"+j+" flets="+EDGE_F[j]+" cols="+s[EDGE_F[j][0]]+","+s[EDGE_F[j][1]];
-  for(const j of badCp)msg+=" corner"+j+" flets="+CORNER_F[j]+" cols="+s[CORNER_F[j][0]]+","+s[CORNER_F[j][1]]+","+s[CORNER_F[j][2]];
- }catch(e){msg+=" THROW "+e.message;}
- out(msg);
+ let bad=[];
+ for(let j=0;j<12;j++){const a=s[EDGE_F[j][0]],b=s[EDGE_F[j][1]];const k=[a,b].sort((x,y)=>x-y).join();if(!EK.has(k))bad.push("edge"+j+" flets="+EDGE_F[j]+" cols="+a+","+b);}
+ for(let j=0;j<8;j++){const a=s[CORNER_F[j][0]],b=s[CORNER_F[j][1]],c=s[CORNER_F[j][2]];const k=[a,b,c].sort((x,y)=>x-y).join();if(!CK.has(k))bad.push("corner"+j+" flets="+CORNER_F[j]+" cols="+a+","+b+","+c);}
+ out("step "+i+" "+sc.seq[i]+" bad="+JSON.stringify(bad));
+ if(bad.length&&i===7)out("state7="+s.join(""));
 }
 out("done");
 }catch(e){out("CAUGHT: "+e.message);}
