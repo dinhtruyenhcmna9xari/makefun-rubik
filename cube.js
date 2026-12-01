@@ -43,7 +43,7 @@ export function faceToCubie(st){
  for(let i=0;i<12;i++){
   const f=[st[EDGE_F[i][0]],st[EDGE_F[i][1]]];
   ep[i]=EK.get([...f].sort((a,b)=>a-b).join());
-  eo[i]=i<8?(f[0]===0||f[0]===3?0:1):(f[0]===2||f[0]===5?0:1);
+  eo[i]=(f[0]===EDGE_C[ep[i]][0])?0:1;
  }
  return{cp,co,ep,eo};
 }
