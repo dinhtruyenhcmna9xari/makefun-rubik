@@ -1,0 +1,52 @@
+<!doctype html><meta charset=utf-8><title>Rubik solver test 2</title>
+<pre id="log"></pre>
+<script type="module">
+import {buildTables,applyFace,FACEPERM,SOLVED_F,parseFacelets,faceToCubie,cubieToFace} from "./cube.js";
+import {solveCube} from "./solve.js";
+const log=document.getElementById("log");
+const out=s=>{log.textContent+=s+"\n";};
+window.addEventListener("error",e=>{out("ERROR: "+e.message+" @"+e.lineno+":"+e.colno);});
+try{
+const t0=performance.now();
+buildTables();
+out("tables built in "+(performance.now()-t0).toFixed(0)+" ms");
+const MOVES=["U","U2","U'","R","R2","R'","F","F2","F'","D","D2","D'","L","L2","L'","B","B2","B'"];
+function faceStr(s){return s.map(v=>"URFDLB"[v]).join("");}
+function sameFace(a,b){for(let i=0;i<54;i++){if(i%9===4)continue;if(a[i]!==b[i])return false;}return true;}
+function valid(s){const c=faceToCubie(s);return{ok:!c.cp.some(v=>v===undefined)&&!c.ep.some(v=>v===undefined),c};}
+out("per-move validity:");
+for(let m=0;m<18;m++){
+ const s=applyFace(SOLVED_F,FACEPERM[m]);
+ const v=valid(s);
+ let rt="n/a";
+ if(v.ok){const back=cubieToFace(v.c.cp,v.c.co,v.c.ep,v.c.eo);rt=sameFace(back,s)?"OK":"FAIL";}
+ out("move "+MOVES[m]+" (m="+m+"): valid="+v.ok+" rt="+rt+" cp="+v.c.cp.join("")+" co="+v.c.co.join("")+" ep="+v.c.ep.join("")+" eo="+v.c.eo.join(""));
+}
+function scramble(n,seed){let s=SOLVED_F.slice();let prev=-1,r=seed;const rnd=()=>{r=(r*1103515245+12345)&0x7fffffff;return r/0x7fffffff;};const seq=[];for(let i=0;i<n;i++){let f;do{f=(rnd()*6)|0;}while(f===prev);prev=f;const p=(rnd()*3)|0;const m=f*3+p;seq.push(MOVES[m]);s=applyFace(s,FACEPERM[m]);}return{facelets:s,seq};}
+function solvedAfter(facelets,sol){let s=facelets.slice();if(sol.trim())for(const tok of sol.trim().split(/\s+/)){const f="URFDLB".indexOf(tok[0]);const p=tok.length===1?0:tok[1]==="2"?1:2;s=applyFace(s,FACEPERM[f*3+p]);}return s.every((v,i)=>v===SOLVED_F[i]);}
+out("scramble step-by-step (seed 9000, 18 moves):");
+{
+ const sc=scramble(18,9000);
+ let s=SOLVED_F.slice();
+ for(let i=0;i<sc.seq.length;i++){
+  const m=MOVES.indexOf(sc.seq[i]);
+  s=applyFace(s,FACEPERM[m]);
+  const v=valid(s);
+  out("step "+i+" "+sc.seq[i]+" valid="+v.ok+" cp="+v.c.cp.join("")+" ep="+v.c.ep.join(""));
+  if(!v.ok)break;
+ }
+}
+out("solved case: '"+solveCube(faceStr(SOLVED_F),Date.now()+5000)+"'");
+const tests=[17,16,18,17,16];
+for(let i=0;i<tests.length;i++){
+ const sc=scramble(tests[i],1234+i*777);
+ const fs=faceStr(sc.facelets);
+ const t1=performance.now();
+ const sol=solveCube(fs,Date.now()+8000);
+ const dt=performance.now()-t1;
+ const ok=sol!==null&&solvedAfter(sc.facelets,sol);
+ out("test "+(i+1)+": scramble "+tests[i]+" moves ("+sc.seq.join(" ")+"); solution "+(sol?sol.split(" ").length:0)+" moves in "+dt.toFixed(0)+" ms; verifies: "+ok+"; sol="+sol);
+}
+out("done");
+}catch(err){out("CAUGHT: "+(err&&err.message));}
+</script>
