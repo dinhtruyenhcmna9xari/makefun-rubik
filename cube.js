@@ -3,10 +3,10 @@ const FL=[];
 for(let f=0;f<6;f++)for(let r=0;r<3;r++)for(let c=0;c<3;c++){
  let p,n;
  if(f===0){p=[c-1,1,r-1];n=[0,1,0];}
- else if(f===1){p=[1,1-r,c-1];n=[1,0,0];}
+ else if(f===1){p=[1,1-r,1-c];n=[1,0,0];}
  else if(f===2){p=[c-1,1-r,1];n=[0,0,1];}
  else if(f===3){p=[c-1,-1,1-r];n=[0,-1,0];}
- else if(f===4){p=[-1,1-r,1-c];n=[-1,0,0];}
+ else if(f===4){p=[-1,1-r,c-1];n=[-1,0,0];}
  else{p=[1-c,1-r,-1];n=[0,0,-1];}
  FL.push([p,n]);
 }
