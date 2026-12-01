@@ -28,7 +28,7 @@ export const FACEPERM=[];
 for(let f=0;f<6;f++){const p1=facePerm(f),p2=compPerm(p1,p1),p3=compPerm(p2,p1);FACEPERM.push(p1,p2,p3);}
 export function applyFace(st,pm){const o=new Array(54);for(let i=0;i<54;i++)o[pm[i]]=st[i];return o;}
 export const CORNER_F=[[8,9,20],[6,18,38],[0,36,47],[2,45,11],[29,26,15],[27,44,24],[33,53,42],[35,17,51]];
-export const EDGE_F=[[5,10],[7,19],[3,37],[1,46],[32,16],[34,25],[30,43],[28,52],[23,12],[21,39],[50,41],[48,14]];
+export const EDGE_F=[[5,10],[7,19],[3,37],[1,46],[32,16],[28,25],[30,43],[34,52],[23,12],[21,41],[50,39],[48,14]];
 export const CORNER_C=[[0,1,2],[0,2,4],[0,4,5],[0,5,1],[3,2,1],[3,4,2],[3,5,4],[3,1,5]];
 export const EDGE_C=[[0,1],[0,2],[0,4],[0,5],[3,1],[3,2],[3,4],[3,5],[2,1],[2,4],[5,4],[5,1]];
 const CK=new Map(CORNER_C.map((c,i)=>[[...c].sort((a,b)=>a-b).join(),i]));
